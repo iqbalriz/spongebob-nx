@@ -1,0 +1,60 @@
+# spongebob-nx (2026-12-20): Renut's Direct3D hooks placed by hand in SpongeBob SquarePants: Plankton's Robotic Revenge
+# (XDK 2.0.21250, D3D9 without LTCG). `<D3D name> <address or -> <evidence>`; `-` = not linked here (left unhooked).
+# These win over tools/spongebob_hook_leads.py's leads (state tables, Kane & Lynch alignment); a name listed here that
+# Beautiful Katamari left unhooked is bound too. docs/spongebob-notes.md, "Renut at SpongeBob's Direct3D", has the method.
+#
+# Device
+D3DDevice_AddRef 824FAA88 atomic increment (lwarx/stwcx.) of +60, the count the constructor sub_8250B948 sets to 1; called by D3DResource_GetDevice sub_824FE550
+D3DDevice_Release 824FAAB0 atomic decrement of +60, at 0 CDevice_Uninitialize sub_8250BA88 and XMemFree; Direct3D_CreateDevice's failure path calls it (the alignment's sub_824F47C8 is an allocator of 19,968 bytes)
+D3DDevice_AcquireThreadOwnership - not linked: the owner word +11016 is written only by the device constructor (the alignment's sub_824F5C88 is a lock wrapper)
+D3DDevice_ReleaseThreadOwnership - not linked: as AcquireThreadOwnership
+D3DDevice_GetDeviceCaps - not linked: no 304-byte copy in the Direct3D code and no D3DCAPS9 table in the data
+D3DDevice_GetDisplayMode - not linked: nothing in the Direct3D code reads the display mode words +13948..13956
+Direct3D_CreateDevice 824FAF00 allocates 0x6080 bytes (sub_824FAD38), runs the constructor sub_8250B948, stores BehaviorFlags at +24392; the game's one call at 0x822A8880 passes all six arguments (not LTCG)
+D3D_CDevice_BeginRingManual - not linked: no `lwz r3,48(r3); blr` in the Direct3D code
+# Draws: four functions open with the same state flush (sub_82508A80, sub_82509818, ...)
+D3DDevice_DrawVertices 824F9DA8 r3 device, r4 type, r5 start, r6 count; no ring allocation, no index buffer
+D3DDevice_DrawIndexedVertices 824FA1C0 the one of the four that reads the index buffer +12812
+D3DDevice_BeginVertices 824F92C0 allocates ring space (sub_82505C40) and returns it; DrawVerticesUP calls it
+D3DDevice_DrawVerticesUP 824F9780 BeginVertices, a copy of count * stride bytes, the inline end (+13844 to +48)
+D3D_BeginIndexedVertices 824F97C8 two ring allocations; r3-r10 and the ninth argument at sp+84 (lwz 308(r1) in a 224-byte frame), the base's asura-nx form
+D3DDevice_DrawIndexedVerticesUP 824F9D08 BeginIndexedVertices with its ninth argument from sp+84, then two copies; the game calls it twice
+D3DDevice_EndIndexedVertices 824F92B0 a called end, `lwz r11,13844(r3); stw r11,48(r3); blr` (the XDK 21119 case of the base's note); 10 callers
+D3DDevice_DrawIndexedTessellatedVertices - not linked: none of the four draws is tessellated
+D3DDevice_Present - not linked: no function calls SetRenderTarget, Resolve and Swap together; the game calls Swap (sub_82500680) itself
+D3DDevice_Resolve 82503428 the public form the base's hook takes (r3-r10, f1, ClearStencil at sp+92, pParameters at sp+100); it calls sub_825022D0 with two more zero arguments, so the alignment's sub_825022D0 would read them shifted
+# Resources
+D3DResource_AddRef 824FE4D8 the same code as Kane & Lynch's sub_82597EF8 (atomic +4, recursion through +24)
+D3DResource_Release 824FF190 atomic decrement of +4, D3DResource_Destroy sub_824FEEE8 at 0; 19 callers
+D3D_UnlockResource 824FE270 tail-called by the two unlock wrappers below (no other caller)
+D3DArrayTexture_UnlockRect 824FB110 `lwz r11,48(r3); lwz r10,32(r3); rlwinm r5; rlwinm r4; b D3D_UnlockResource`, Kane & Lynch's sub_82593230 word for word
+D3DSurface_UnlockRect 824FB128 `lwz r3,24(r3)` (the parent texture), then as ArrayTexture_UnlockRect
+D3DLineTexture_LockRect 824FC990 the texture lock wrapper: arguments moved up two (r5 0, r4 0), `b D3D_Lock2DSurface`
+D3DSurface_LockRect 824FCCA8 the surface lock wrapper: the parent at +24, the level and face from +28, `b D3D_Lock2DSurface`
+D3D_Lock3DSurface - not linked: D3D_LockSurface sub_824FC1F0 has one caller, D3D_Lock2DSurface
+D3DVolume_LockBox - not linked: as D3D_Lock3DSurface
+D3DCubeTexture_GetCubeMapSurface - not linked: D3DTexture_GetSurfaceLevel sub_824FC8D8 is the only surface getter
+D3DVolumeTexture_GetVolumeLevel - not linked: as GetCubeMapSurface
+D3DVertexBuffer_Lock - not linked: D3D_LockResource sub_824FF380 has one caller, D3D_LockSurface
+D3DVertexBuffer_Unlock - not linked: the only D3D_UnlockResource callers are the two rect wrappers
+D3DIndexBuffer_Lock - not linked: as D3DVertexBuffer_Lock
+D3DConstantBuffer_Unlock - not linked: as D3DVertexBuffer_Unlock (the alignment's sub_82503CC0 is a fence check, `lwz r3,12(r3); b D3DDevice_IsFencePending`)
+D3DDevice_CreateVertexBuffer - not linked: no allocating Direct3D function but the texture, surface, shader and declaration creators
+D3DDevice_CreateIndexBuffer - not linked: as CreateVertexBuffer
+D3D_GetMaxMipLevels 82493FB8 Kane & Lynch's sub_82591890 with other registers (ends `cntlzw; subfic r3,r11,32`); D3D_SetTextureHeader calls it, linked with XGraphics
+D3D_BlockSizeOfGpuFormat 82493F20 Kane & Lynch's sub_825917F8 compare chain (`cmplwi r3,44 ... cmplwi r3,11`); D3D_AlignTextureDimensions calls it
+# Shaders
+D3DDevice_CreateVertexShader 824F2950 a 872-byte object (cleared) and a physical copy of the microcode, then XGRegisterVertexShader sub_824F2858; called by the game at 0x822C4058 and 0x822CF9A8
+D3DDevice_CreatePixelShader 824F2768 a 40-byte object and a physical copy, then XGRegisterPixelShader sub_824F0CC0; the same two game callers
+XGRegisterVertexShader 824F2858 called only by CreateVertexShader, with the object and the physical copy
+D3DDevice_CreateVertexDeclaration 824F1220 XMemAlloc, then the builder sub_824F1130; two game callers
+D3DDevice_SetVertexDeclaration 824F1118 `stw r4,12240(r3)` and the declaration dirty bit, as Kane & Lynch's sub_8258BDE8
+D3DDevice_SetVertexShaderConstantB 824F0B00 the bools at word 2528, Kane & Lynch's sub_8258B4E8 with other registers
+D3DDevice_SetPixelShaderConstantB 824F0B60 the bools at word 2532
+D3DDevice_SetVertexShaderConstantI 824F0BC0 the integer constants at word 2536 (0x27A0); three game callers
+D3DDevice_SetPixelShaderConstantI 824F0C18 the next one (0x27E0); three game callers
+# State
+D3DDevice_SetTexture_Inline - not linked: no copy of D3DDevice_SetTexture sub_824FCD18 outside the Direct3D code
+D3DDevice_UnsetAll - not linked: nothing but the setters stores the index buffer, texture or shader words
+# Found after the first remap (edited in the hook lines by hand; listed for the record)
+D3D_CDevice_BlockOnFence 82505458 Kane & Lynch's sub_82599E80 word for word (+15304 / +11024 are its +14900 / +10896 moved), calls D3D_CBlocker_Check; the alignment's sub_82514A50 writes GPU registers through a kernel call
