@@ -1,0 +1,37 @@
+# spongebob-nx: function boundaries of the module lvloader.xex found by the analysis tools, each with its evidence.
+
+[functions]
+
+# Complete functions in unclaimed gaps without a pointer the pointer sweep sees (tools/gap_sweep.py pass 1): the scratch listing fits in the gap (or continues only into a registered tail it branches
+# to), ends in a terminator, reads no register that is undefined at a function entry. First case:
+# 0x82689770, the first PC boot's "Call to invalid or unregistered function".
+"0x880A0840" = { }  # 6 instructions, gap sweep
+"0x880A0858" = { }  # 8 instructions, gap sweep
+"0x880A0878" = { }  # 6 instructions, gap sweep
+"0x880A0890" = { }  # 8 instructions, gap sweep
+"0x880A08B0" = { }  # 6 instructions, gap sweep
+"0x880A08C8" = { }  # 8 instructions, gap sweep
+"0x880A08E8" = { }  # 6 instructions, gap sweep
+"0x880A0900" = { }  # 8 instructions, gap sweep
+"0x880A0920" = { }  # 6 instructions, gap sweep
+"0x880A0938" = { }  # 8 instructions, gap sweep
+"0x880A0958" = { }  # 6 instructions, gap sweep
+"0x880A0970" = { }  # 8 instructions, gap sweep
+"0x880A0990" = { }  # 6 instructions, gap sweep
+"0x880A09A8" = { }  # 8 instructions, gap sweep
+"0x880A09C8" = { }  # 6 instructions, gap sweep
+"0x880A09E0" = { }  # 8 instructions, gap sweep
+"0x880A0A00" = { }  # 6 instructions, gap sweep
+"0x880A0A18" = { }  # 6 instructions, gap sweep
+"0x880A0A30" = { }  # 8 instructions, gap sweep
+"0x880A0A50" = { }  # 8 instructions, gap sweep
+"0x880A0A70" = { }  # 6 instructions, gap sweep
+"0x880A0A88" = { }  # 8 instructions, gap sweep
+"0x880A0AA8" = { }  # 6 instructions, gap sweep
+"0x880A0AC0" = { }  # 8 instructions, gap sweep
+"0x880A0AE0" = { }  # 6 instructions, gap sweep
+"0x880A0AF8" = { }  # 8 instructions, gap sweep
+"0x880A0B18" = { }  # 6 instructions, gap sweep
+"0x880A0B30" = { }  # 6 instructions, gap sweep
+"0x880A0B48" = { }  # 3 instructions, gap sweep
+"0x880AC3F0" = { }  # 1 instructions, gap sweep

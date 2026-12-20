@@ -1,0 +1,8 @@
+# spongebob-nx: hand-written function boundaries of the module lvloader.xex, each with its evidence.
+[functions]
+# First codegen (2026-12-20): "0x880B139C from 0x880B13EC: target not in any function". 0x880B1348 is a hand-written
+# copy (`addi r0,r5,1; ori r6,r3,0; mtctr r0`: memcpy(r3, r4, r5), after its neighbour's `b 0x880B1248`): a byte loop to
+# a word boundary, a word loop (0x880B1388) or a byte-assembling loop for an unaligned source (0x880B13C0, which ends
+# with `b 0x880B139C` back into the tail), then the last bytes; it ends at 0x880B13F0, where the next function's
+# `mflr r7` starts. The scanner ended it at the first blr (0x880B13BC) and left the unaligned loop's branch outside.
+"0x880B1348" = { end = 0x880B13F0 }

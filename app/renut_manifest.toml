@@ -10,3 +10,22 @@ includes = [
 ]
 
 
+
+# spongebob-nx (2026-12-20): the game's two DLL modules, loaded at run time by XexLoadImage (docs/spongebob-notes.md,
+# "The modules"): sponge\lvloader\lvloader.xex (0x88000000, the first level unit, StartingLUName = lvloader) and
+# sponge\global\global.xex (0x88200000).
+[[modules]]
+file_path = "assets/sponge/lvloader/lvloader.xex"
+out_directory_path = "generated/lvloader"
+guest_path = "sponge/lvloader/lvloader.xex"
+includes = [
+ "renut_config_lvloader.toml"
+]
+
+[[modules]]
+file_path = "assets/sponge/global/global.xex"
+out_directory_path = "generated/global"
+guest_path = "sponge/global/global.xex"
+includes = [
+ "renut_config_global.toml"
+]

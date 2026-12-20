@@ -1,0 +1,8 @@
+# spongebob-nx: hand-written function boundaries of the module global.xex, each with its evidence.
+[functions]
+# First codegen (2026-12-20): two "target not in any function", each reached only by a tail jump, after its neighbour's
+# bctr: 0x88306DB0 (from 0x8845EFB8) and 0x88306EC0 (from 0x8845F018), forwarding thunks of one shape (`lwz r10,4(r3);
+# mr r11,r4; mr r4,r5; ...`: store r4 at +4 when it is 0, then a virtual call through the object at r3, `bctr`), as
+# their already-found neighbours.
+"0x88306DB0" = { }
+"0x88306EC0" = { }
