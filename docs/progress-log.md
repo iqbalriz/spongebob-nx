@@ -19,3 +19,7 @@ One line per step, newest last. Times are local (the PC's clock).
 - 2026-12-20 21:1x-21:3x: first boots: title screen on the emulated GPU (`boot2`) and on Renut (`renut1`); the intro
   movie's three runtime shaders captured and built in; `renut3`: **gameplay in the first level under Renut**, no draw
   skipped, 0 self-check differences.
+- 2026-12-20 21:3x-21:5x: the Switch build: the modules linked into the NRO (`REXGLUE_SWITCH_LINK_MODULES`, e03d2000),
+  the deko3d PC tools as Kane & Lynch's (RenderDoc 1.46's spirv-cross, uam built with MSYS2's gcc; not in the
+  repository), the Switch shader cache from the PC build: `app/out/switch/renut.nro` (64 MB). The Ryujinx run waits:
+  another emulator (Eden, not this port's) held the PC's memory (9.4 GB free commit, under run_ryujinx's 12 GB floor).
