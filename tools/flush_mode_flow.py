@@ -266,7 +266,7 @@ OR_IMM = re.compile(r'\.u64 = (?:ctx\.)?r\d+\.u64 \| (\d+);$')
 ADDRESS = re.compile(r'(?<![0-9A-Fa-f])(8[2-9][0-9A-Fa-f]{6})(?![0-9A-Fa-f])')
 
 
-def addresses_in_image(path, wanted):
+def addresses_in_image(path, wanted, load_base=None):
     """The members of `wanted` (guest addresses) that are in the image as a big-endian 32-bit word, plus its entry
     point. Every section but the unwind table and the relocations, at every byte offset."""
     image = open(path, 'rb').read()
@@ -279,6 +279,10 @@ def addresses_in_image(path, wanted):
     # title update 5 too); the XEX loads every executable at 0x82000000. Only the RVAs are the PE header's to give.
     if not 0x80000000 <= base < 0xA0000000:
         base = 0x82000000
+    # spongebob-nx (2026-12-20): an XexLoadImage module's PE header keeps the linker's base (global.xex 0x88000000, loaded
+    # at 0x88200000): the pch's REX_IMAGE_BASE wins, so the module's entry point is found.
+    if load_base is not None:
+        base = load_base
     found = {(base + struct.unpack_from('<I', image, pe + 24 + 16)[0]) & 0xFFFFFFFF} & wanted
     table = pe + 24 + opt_size
     for i in range(sections):
@@ -333,6 +337,8 @@ def main():
     pchs = [f for f in os.listdir(a.gen) if f.endswith('_pch.h')]
     if not files or len(pchs) != 1:
         sys.exit('ERROR (post-codegen patch): flush_mode_flow: no *_recomp.N.cpp or no single *_pch.h in %s' % a.gen)
+    _m = re.search(r'#define REX_IMAGE_BASE (0x[0-9A-Fa-f]+)', open(os.path.join(a.gen, pchs[0]), encoding='utf-8').read())
+    _pch_base = int(_m.group(1), 16) if _m else None  # spongebob-nx: the module's load base
     texts = {}
     originals = {}
     if a.undo:
@@ -449,7 +455,7 @@ def main():
     if a.image and summaries is not None:
         address_of = {int(name[4:], 16): name for name in defined if re.match(r'sub_[0-9A-F]{8}$', name)}
         wanted = set(address_of)
-        taken = addresses_in_image(a.image, wanted) | (built & wanted) | \
+        taken = addresses_in_image(a.image, wanted, _pch_base) | (built & wanted) | \
             (addresses_in_text(a.sources, a.tomls) & wanted)
         eligible = {address_of[x] for x in wanted - taken}
         flows = {name: flow for name, (_, _, flow) in with_mode.items()}

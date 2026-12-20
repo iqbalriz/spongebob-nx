@@ -108,7 +108,7 @@ MACROS_V = MARKER_V + '''
 '''
 
 
-def read_only_ranges(image):
+def read_only_ranges(image, load_base=None):
     """[(start, end)] of the image's read-only data sections, as guest addresses, and the image base."""
     pe = struct.unpack_from('<I', image, 0x3C)[0]
     if image[:2] != b'MZ' or image[pe:pe + 4] != b'PE\0\0':
@@ -119,6 +119,11 @@ def read_only_ranges(image):
     # title update 5 too); the XEX loads every executable at 0x82000000. Only the RVAs are the PE header's to give.
     if not 0x80000000 <= base < 0xA0000000:
         base = 0x82000000
+    # spongebob-nx (2026-12-20): an XexLoadImage module keeps the linker's preferred base in its PE header (global.xex:
+    # 0x88000000) though its XEX places it elsewhere (0x88200000, the base the code generator used, REX_IMAGE_BASE);
+    # the pch's base wins when given.
+    if load_base is not None:
+        base = load_base
     table = pe + 24 + opt_size
     ranges = []
     for i in range(sections):
@@ -128,6 +133,12 @@ def read_only_ranges(image):
         if name == '.rdata' and flags & 0x40000000 and not flags & 0x80000000 and not flags & 0x20000020:
             ranges.append((base + va, base + va + vsize))
     return ranges, base
+
+
+def pch_image_base(pch):
+    """spongebob-nx: the pch's REX_IMAGE_BASE (the module's load address), or None."""
+    m = re.search(r'#define REX_IMAGE_BASE (0x[0-9A-Fa-f]+)', pch)
+    return int(m.group(1), 16) if m else None
 
 
 def import_records(xex):
@@ -181,7 +192,7 @@ def main():
     image = open(a.image, 'rb').read()
     pch_path = os.path.join(a.gen, pchs[0])
     pch = open(pch_path, encoding='utf-8').read()
-    ranges, base = read_only_ranges(image)
+    ranges, base = read_only_ranges(image, pch_image_base(pch))  # spongebob-nx: the module's load base
     m = re.search(r'#define REX_IMAGE_BASE (0x[0-9A-Fa-f]+)', pch)
     s = re.search(r'#define REX_IMAGE_SIZE (0x[0-9A-Fa-f]+)', pch)
     if not m or not s or int(m.group(1), 16) != base or int(s.group(1), 16) != len(image) or not ranges:

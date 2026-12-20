@@ -183,7 +183,6 @@ def main():
     if not os.path.exists(a.image):
         sys.exit('ERROR (post-codegen patch): ro_constants_cfg: %s not found' % a.image)
     image = open(a.image, 'rb').read()
-    ranges, base = ro.read_only_ranges(image)
     records = ro.import_records(a.xex) if a.xex and os.path.isfile(a.xex) else set()
     files = sorted(f for f in os.listdir(a.gen) if re.match(r'\w+_recomp\.\d+\.cpp$', f))
     pchs = [f for f in os.listdir(a.gen) if f.endswith('_pch.h')]
@@ -191,6 +190,7 @@ def main():
         sys.exit('ERROR (post-codegen patch): ro_constants_cfg: no *_recomp.N.cpp or no single *_pch.h in %s' % a.gen)
     pch_path = os.path.join(a.gen, pchs[0])
     pch = open(pch_path, encoding='utf-8').read()
+    ranges, base = ro.read_only_ranges(image, ro.pch_image_base(pch))  # spongebob-nx: the module's load base
     m = re.search(r'#define REX_IMAGE_BASE (0x[0-9A-Fa-f]+)', pch)
     s = re.search(r'#define REX_IMAGE_SIZE (0x[0-9A-Fa-f]+)', pch)
     if not m or not s or int(m.group(1), 16) != base or int(s.group(1), 16) != len(image) or not ranges:
