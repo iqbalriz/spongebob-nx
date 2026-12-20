@@ -21,7 +21,7 @@ param([switch]$NoCentroid, [switch]$Original, [string]$PcBuild = "")
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 # mua-nx (2026-12-04): PY in the environment picks the Python (this PC has no 3.14; 3.11 has xxhash and zstandard).
-$py = if ($env:PY) { $env:PY } elseif (Test-Path "C:\Python314\python.exe") { "C:\Python314\python.exe" } else { "python" }
+$py = if ($env:PY) { $env:PY } elseif (Test-Path "C:\Python314\python.exe") { "C:\Python314\python.exe" } elseif (Test-Path "C:\Program Files\Python314\python.exe") { "C:\Program Files\Python314\python.exe" } else { "python" }  # kanelynch-nx: this PC's Python is in Program Files (the python on the path is devkitPro's, without xxhash)
 $pcDir = if ($PcBuild) { $PcBuild } else { Join-Path $root "app\out\pc" }  # port 918
 $exe = Join-Path $pcDir "xenos_recomp\build\XenosRecomp\XenosRecomp.exe"
 $common = Join-Path $root "app\thirdparty\reblue-XenosRecomp\XenosRecomp\shader_common.h"
