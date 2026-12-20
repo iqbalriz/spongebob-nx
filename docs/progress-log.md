@@ -13,3 +13,9 @@ One line per step, newest last. Times are local (the PC's clock).
   26 by hand; the three lock functions' unused-argument forms; BlockOnFence and Resolve fixed by hand; d19c55e9).
 - 2026-12-20 19:5x: audio census: every FSB5 bank is XMA (no PCM: no Opus step in the installer); the Switch tomls
   rewritten as Kane & Lynch's minimal ones; the dxc shim built; fresh codegen and post_codegen in full.
+- 2026-12-20 20:0x-20:5x: the first PC build: post_codegen's image check and flush flow given a DLL module's load base
+  (70eef58c), the shader scan (b06676d0), the host glslang, the delta chunk count and the modules' own check
+  symbols (043ce261); one codegen + post_codegen inside the build.
+- 2026-12-20 21:1x-21:3x: first boots: title screen on the emulated GPU (`boot2`) and on Renut (`renut1`); the intro
+  movie's three runtime shaders captured and built in; `renut3`: **gameplay in the first level under Renut**, no draw
+  skipped, 0 self-check differences.

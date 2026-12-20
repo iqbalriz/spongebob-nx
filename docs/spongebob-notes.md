@@ -86,3 +86,39 @@ sp+84), DrawIndexedVerticesUP and a called EndVertices (sub_824F92B0, the base's
 and bound; BeginTiling / EndTiling have Katamari's raw registers. Not linked here: Present (the game calls Swap),
 the buffer creators and locks, the tessellated draw, the cube / volume getters, SetTexture_Inline, UnsetAll,
 BeginRingManual. `tools/hook_arg_audit.py`: the flags left are registers passed through to a call.
+
+## Code generation in the build; the PC build (2026-12-20)
+
+- **Run the generator once, then post_codegen once.** The PC build runs the code generator itself when
+  `app/generated/codegen.build.stamp` is missing, and appends post_codegen to it. After a codegen by hand
+  (`tools/codegen.ps1`) the build's generator found every file up to date, post_codegen ran a second time over the
+  processed tree, and dead_ctx_defs stopped ("still has the macros of this step after restore()"). Fix: delete the
+  generator's stamps (`app/generated/codegen.stamp`, `global/` and `lvloader/codegen.stamp`, `codegen.build.stamp`) and
+  let the build generate and post-process once.
+- **A DLL module's load base.** global.xex's PE header keeps the linker's base 0x88000000; its XEX loads it at
+  0x88200000 (the codegen's REX_IMAGE_BASE). ro_constants refused the image, and flush_mode_flow would have missed the
+  module's entry point: ro_constants, ro_constants_cfg and flush_mode_flow take the base from the module's pch.
+- **The modules' own check symbols.** On the PC the modules are DLLs (REXGLUE_MODULE_LIBRARY_TYPE SHARED), which cannot
+  reach the exe's generated-code check counters and reporters (src/cpu/banjo_codegen_checks.cpp):
+  `src/cpu/spongebob_module_checks.cpp` gives each module its own, so the checks still run in module code (their
+  lines say "DIFFERENCE (module)"). Not on the Switch (the modules are linked into the NRO there).
+- The narrow delta list has 40 chunks with this XDK's 13088-byte snapshot, as Watch Dogs' XDK 21256 (N&B 39).
+- PC tools: the dxc shim (`tools/build_dxc_shim.bat`) and the host glslangValidator (`tools/build_glslang.bat`).
+
+## Shaders (2026-12-20)
+
+`tools/spongebob_shader_scan.py` (Kane & Lynch's scan over several images): 340 containers, 37 in the main image and
+303 in lvloader.xex (70 vertex, 270 pixel); none in the data files. Three more are made at run time (two pixel, one
+vertex, for the Bink movies: 67B7FF9B7116D42A, 5C7482DFE2C9A357, 95E97F4991D2C6F6): the first Renut run skipped the
+intro movie's 290 draws for want of them, Renut captured them and the next build added them (343). The release NRO must
+keep them (the installer's records: runtime-only shaders in `nro_shaders`, as Kane & Lynch).
+
+## First boots (2026-12-20)
+
+- lvloader.xex and global.xex load and register (632 functions in lvloader). The game asks lvloader for export ordinal
+  10; lvloader exports 1-9 (its XEX export table), so the call fails as it would on the console, and nothing follows
+  from it.
+- `boot2` (emulated GPU, `--banjo_renderer=emulated --gpu_plugin=xenos`): the title screen.
+- `renut2` / `renut3` (Renut on Vulkan, `input_script` START and A presses, then random sticks): title, the character
+  select, the intro movie (Bink; black until the three runtime shaders were in), the opening scene and **gameplay** in
+  the first level at 285 s, with the HUD. The generated-code self-checks: 0 differences.
