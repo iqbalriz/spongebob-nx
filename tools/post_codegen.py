@@ -527,6 +527,14 @@ def main():
     # blur-nx (2026-11-16, the 15 ms batch, CG-26): the files that write the guest FPSCR keep -ftrapping-math when the
     # rest gets -fno-trapping-math (a port's CMake option: Blur's BLUR_NO_TRAPPING_MATH); last, on the final text.
     run(tool('fp_env_files.py'), '--gen', gen)
+    # spongebob-nx (2026-12-20): a module run (--image, port 692) returns below, before fixed_ctx.py (game-code idea 267),
+    # but on the Switch its code is linked into the same program as the title's (REXGLUE_SWITCH_LINK_MODULES) and calls
+    # the title's functions, which take the registers from x27 (RENUT_FIXED_CTX): without the step a module's code used
+    # x27 as any other register and the title's functions it called ran on a wrong PPCContext (Plankton's Robotic Revenge:
+    # wild addresses in Ryujinx 19 s in; tools/fixed_ctx_check.py: 279 module functions writing x27). The module gets the
+    # step too, as the text's last; the restore at the top of this script takes it out again, as for the title.
+    if module_run:
+        run(tool('fixed_ctx.py'), '--gen', gen)
     if scratch:
         print(f'post_codegen: optimised codegen steps done on {gen}')
         return

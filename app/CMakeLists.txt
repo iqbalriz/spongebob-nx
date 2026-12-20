@@ -1252,6 +1252,20 @@ if(NOT REXGLUE_MODULE_LIBRARY_TYPE STREQUAL "STATIC" AND NOT REXGLUE_PLATFORM_SW
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/cpu/spongebob_module_checks.cpp" PROPERTIES
         SKIP_PRECOMPILE_HEADERS ON)
 endif()
+# spongebob-nx (2026-12-20, emu_switch1/2: Ryujinx stopped at the title, an access at 0x513800000 with a module's
+# RexSiteAnchor in x0): REX_INDIRECT_SHARED's table rex_targets holds each function as an offset from RexSiteAnchor, and
+# is one table for the whole NRO, but a module linked into it (REXGLUE_SWITCH_LINK_MODULES: ld -r, objcopy
+# --localize-hidden) keeps an anchor of its own (the NRO had three: the title's and one local copy for each module). A
+# word one module wrote was read against another's anchor: a call to a wrong address. The modules are built without
+# the shared table (each site's own word, against its own module's anchor, as before game-code ideas 244/246): exact;
+# the title keeps it. -U comes after CMake's -D definitions on the command line.
+if(REXGLUE_MODULE_LIBRARY_TYPE STREQUAL "STATIC" AND RENUT_INDIRECT_SHARED)
+    foreach(_banjo_target ${_renut_module_targets})
+        if(TARGET ${_banjo_target})
+            target_compile_options(${_banjo_target} PRIVATE -UREX_INDIRECT_SHARED)
+        endif()
+    endforeach()
+endif()
 message(STATUS "banjo: sa2-nx's CPU rounds: definitions '${_banjo_round_definitions}'")
 
 # banjo-nx (2026-11-19, the rebase; blur-nx's form, 2026-11-16): with BANJO_GENERATED_NO_TRAPPING_MATH, the files that

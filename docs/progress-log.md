@@ -23,3 +23,17 @@ One line per step, newest last. Times are local (the PC's clock).
   the deko3d PC tools as Kane & Lynch's (RenderDoc 1.46's spirv-cross, uam built with MSYS2's gcc; not in the
   repository), the Switch shader cache from the PC build: `app/out/switch/renut.nro` (64 MB). The Ryujinx run waits:
   another emulator (Eden, not this port's) held the PC's memory (9.4 GB free commit, under run_ryujinx's 12 GB floor).
+- 2026-12-20 22:0x-23:xx: Ryujinx: the first NRO stopped 18 s in (an access far outside the guest window). Two
+  Switch-only faults of the modules linked into the NRO, neither on the PC (DLLs there):
+  1. `REX_INDIRECT_SHARED`'s table `rex_targets` is one for the whole program and holds each function as an offset from
+     `RexSiteAnchor`, but each linked module keeps its own anchor (`objcopy --localize-hidden`): a word one module wrote
+     was read against another's anchor. The modules are built without the shared table (app/CMakeLists.txt).
+  2. `RENUT_FIXED_CTX`: the title's functions take the registers from x27, but post_codegen's module runs returned before
+     `fixed_ctx.py`, so the modules' code used x27 as any register and called the title's functions with a wrong
+     PPCContext (`tools/fixed_ctx_check.py`: 279 module functions writing x27; wild addresses, different each run).
+     post_codegen now runs `fixed_ctx.py` at the end of a module run too. Found with a temporary logging hook
+     (records of the global module's thread, flushed per line) and Ryujinx's register dump (x27 held a guest address).
+- 2026-12-20 23:1x-23:3x: with both fixes `tools/fixed_ctx_check.py` finds 0 functions writing x27; the Switch shader
+  inputs made with `tools/switch_shaders.ps1` (343 shaders, an 880 KB GLSL package), the package on the emulator SD
+  (`/switch/spongebob-nx/deko3d_glsl.bin`, as the installer will put it): `emu_switch14`, **the title menu at 80 s and
+  the first level's opening at 400 s in Ryujinx**, no shader failed.
