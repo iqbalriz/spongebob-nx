@@ -1,0 +1,88 @@
+# SpongeBob SquarePants: Plankton's Robotic Revenge port: notes
+
+Title ID 41560900, the USA disc. Started 2026-12-20 from renut-ultimate's base (renut_nx_ultimate_base 4618885d) with
+the base's `docs/porting-a-360-game-prompt.md`, as kanelynch-nx (Kane & Lynch: Dead Men) and transformers-nx were.
+The game's files are never in this repository and are never distributed.
+
+## Decisions (made without asking, as the request said)
+
+- Short name `spongebob`; SD folder `sdmc:/switch/spongebob-nx`; the player's toml `spongebob.toml`.
+- NRO author Iqbalriz, version 1.0.0, 60 fps by default (`frame_cap = "60"`), the cover as the icon (git-ignored).
+- Kane & Lynch's and Transformers' general fixes taken over (the XamContentCreate outputs, LTO's `-Wa,-I`, STFS
+  contiguous reads, the PC build environment and console tools); Beautiful Katamari's lists, natives, profiles,
+  tomls, stage diagnostic and movie hook taken out.
+- The Switch tomls (`app/spongebob_switch_defaults.toml`, `app/spongebob_switch.toml`) written as Kane & Lynch's, with
+  none of Kane & Lynch's measured decisions: each comes back only after this game's own census or A/B. SMAA off in both
+  modes (pixel-identical by default).
+- Renut's hooks placed from Kane & Lynch's (the nearest XDK with an image and placed hooks on this PC), with Watch Dogs'
+  XDK 21256 tree (`_refs/watchdogs-nx`, no image) for the device layout and the forms.
+
+## The game (2026-12-20)
+
+- XDK 2.0.21250 (its strings say "xdknov12"); compiler 16.0.11886, linker 10.0.11886. Direct3D is **D3D9, not
+  D3D9LTCG**: every Direct3D function keeps its full argument list (unlike Kane & Lynch's specialised forms).
+- Static libraries: XGRAPHC, XWMAD, XAUDIO2, XAPOBA, XMIC, XAPILIB, XNET, XMP, XMCORE, D3D9, D3DX9, LIBCPMT, QNETXA2,
+  XRNSS, XRNMS, XBOXKRNL, XHV2, XPARTY, XONLINE.
+- Audio through FMOD (`.fsb` FSB5 banks, `.fev` projects). Every bank is XMA (9 FSB5 files, 148 MB; the header's
+  codec field 10), none PCM: so the installer has no Opus step (Kane & Lynch's Opus audio replaced PCM banks; XMA is
+  already compressed and is decoded by the SDK's XMA decoder). Movies are Bink (`BIKi`, 10 files, 646 MB); data in `.360`
+  files (410 files, 438 MB).
+- Two more code modules, loaded with XexLoadImage (flags 0x9): `sponge/lvloader/lvloader.xex` (base 0x88000000,
+  851,968 bytes; the image's "StartingLUName = lvloader") and `sponge/global/global.xex` (0x88200000, 2,949,120 bytes).
+
+## Code generation (2026-12-20)
+
+- The main module's config: tail-jump targets, 266 functions found by the discovery tools, one built callback
+  (0x82695300), setjmp 0x825DBE90 / longjmp 0x825DBB70.
+- The two DLLs are `[[modules]]` of `app/renut_manifest.toml` (the runtime matches them by guest path, with a file-name
+  fallback), each with its own config (`app/renut_config_{lvloader,global}.toml`, `app/config/<name>/`). Declared by
+  hand: lvloader's hand-written memcpy 0x880B1348 (its unaligned loop branches back into it) and global's two
+  forwarding thunks 0x88306DB0 / 0x88306EC0. `tools/module_discovery.py` runs pointer_fixpoint and gap_sweep on a module:
+  global 76 by pointers and 206 by the gap sweep, lvloader 30 by the gap sweep; built_ptr_scan found nothing more;
+  switch_check: nothing truncated, wrong or missed (main 423 switches, global 27).
+
+## Renut at SpongeBob's Direct3D (XDK 2.0.21250; 2026-12-20)
+
+The Direct3D block runs from about 0x824E8000 to 0x82518000. Its link order differs from Kane & Lynch's: the shader and
+state functions come first (0x824F0xxx), so an alignment in order needed widening and an out-of-order rule.
+
+### The device layout (`tools/spongebob_device_offsets.py`)
+
+The CDevice is Watch Dogs' XDK 21256 one: Direct3D_CreateDevice (sub_824FAF00) allocates 0x6080 bytes; the constructor
+sub_8250B948 sets the count at +60, the XDK's qword from 0x827B6518 at +11008, the creation thread at +11016,
+IsTitleProcess at +11020 and the -1 words at 21968 / 21972 / 15340; SetPixelShader / SetVertexShader store at
++13068 / +13072, SetVertexDeclaration at +12240. Kane & Lynch's 145 moved values (`// kanelynch-nx: X->Y`) were mapped
+to this layout from the field votes of the paired functions (`out/renut_map/field_votes.txt`), from Watch Dogs' line
+with the same shape where there is one, and by hand where neither did (each checked against SpongeBob's code):
+
+- the private block from 10880 moves +128 (fence tag 0x2B1C, flags 0x2B3C-0x2B3F, predication 0x2B34 / 0x2B38, GPR
+  allocation 0x2B28 and screen-extent mode 0x2B24, which Watch Dogs' tree had left at their old values: SpongeBob's
+  SetShaderGPRAllocation sub_824F12A0 stores +11048, SetScreenExtentQueryMode sub_825034C0 +11044);
+- the device's own declaration and InitializeApiState's group +384 (0x3118, 0x3130-0x3160), the snapshot 13088;
+- the display mode words +436 (0x55C0-0x55CC) and +428 (0x367C-0x3684); the swap's argument +0x36DC.
+
+Guest data: render / sampler state tables 0x827B5F60 / 0x827B6420 (every record paired with Kane & Lynch's by its
+default value), the format table 0x82110688 and the full viewport 0x82134994 (Kane & Lynch's bytes, read by the
+Direct3D code), the VdGlobalDevice import slot 0x82000628 (it holds the kernel variable Kane & Lynch's slot holds;
+0x82000624 is the XAM device's), XPhysicalAlloc sub_824E5670's no-large-pages flag 0x82850508, the HiZ owner word
+0x82850530 (CreateSurface / D3DResource_Destroy), GetCurrentThreadId sub_824E5970, XMemFree sub_821D00A8.
+GetDeviceCaps is not linked (no D3DCAPS9 copy).
+
+### The hooks (`tools/renut_hook_remap_spongebob.py`)
+
+`tools/spongebob_hook_leads.py` gives each hook name an address from, in order, `tools/renut_hook_map_spongebob.txt`
+(by hand), SpongeBob's state tables (222 render / sampler state hooks) and Kane & Lynch's placed hooks through the
+alignment (`tools/d3d_align.py`, then `tools/d3d_callgraph_pairs.py`: callees, callers, windows between paired
+neighbours, out-of-order candidates). Every alignment pair a hook uses was checked against the device fields it touches.
+Pairs at the block's edges were wrong and are replaced by hand: Release (the alignment's sub_824F47C8 is an allocator;
+SpongeBob's is the atomic sub_824FAAB0), AcquireThreadOwnership (not linked), ConstantBuffer_Unlock (not linked; the
+alignment's is a fence check), BlockOnFence (sub_82505458, Kane & Lynch's word for word; the alignment's writes GPU
+registers). Resolve is hooked at the public sub_82503428, whose arguments are the base form's; the internal
+sub_825022D0 it calls takes two more.
+
+Forms: this XDK keeps the first release's unused second argument of D3D_LockResource, D3D_LockSurface and
+D3D_Lock2DSurface (the base's `_unused` hooks, as its note says for 21250); BeginIndexedVertices (raw, ninth argument at
+sp+84), DrawIndexedVerticesUP and a called EndVertices (sub_824F92B0, the base's EndIndexedVertices hook) are linked
+and bound; BeginTiling / EndTiling have Katamari's raw registers. Not linked here: Present (the game calls Swap),
+the buffer creators and locks, the tessellated draw, the cube / volume getters, SetTexture_Inline, UnsetAll,
+BeginRingManual. `tools/hook_arg_audit.py`: the flags left are registers passed through to a call.

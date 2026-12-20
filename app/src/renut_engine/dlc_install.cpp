@@ -1,6 +1,8 @@
 // banjo-nx (2026-10-29): reNut upstream's DLC installer (ab60251, src/renut_engine/app/dlc_install.cpp; GPL-3.0, credit reNut),
 // the DLC folder next to the NRO / exe (sdmc:/switch/banjo-nx/dlc on the Switch). katamari-nx (2026-10-31): the same
-// file, game-agnostic (the running title's packages only); kanelynch-nx: sdmc:/switch/kanelynch-nx/dlc.
+// file, game-agnostic (the running title's packages only); kanelynch-nx: sdmc:/switch/kanelynch-nx/dlc. spongebob-nx
+// (2026-12-20): sdmc:/switch/spongebob-nx/dlc; SpongeBob has no DLC, so the folder stays empty (the code is kept: it
+// does nothing without packages).
 // renut-ultimate (2026-11-24, the user: "also make it so that the game doesn't need to install the dlc it just reads it
 // from the dlc folder instead"): rr6-nx's 2026-11-18 change (its commit a3c240ba, credit rr6-nx): the packages are read
 // in place. An install writes the package's header only (XAM lists the DLC from it), and every start registers each
@@ -33,6 +35,7 @@ REXCVAR_DEFINE_STRING(renut_dlc_folder, "dlc", "Nuts&Bolts/DLC",
     "reNut's folder.");
 // kanelynch-nx (2026-12-04): Beautiful Katamari's pack list (katamari_dlc_unlock_packs and its title gate) taken out.
 // Kane & Lynch's one package, "The Dope Bag" (four Fragile Alliance maps), is always shown.
+// spongebob-nx (2026-12-20): no package for this game; nothing is filtered.
 REXCVAR_DECLARE(bool, deadpool_dlc_enabled);  // sdk/src/system/xam/content_manager.cpp (deadpool-nx)
 
 namespace renut::dlc {
