@@ -25,11 +25,13 @@ set "ROOT=%~dp0.."
 if "%NVK_SDK%"=="" set "NVK_SDK=C:/devkitPro/mesa-switch-main-nfsmw-source/mesa-switch-main/mesa-unified-install/opt/devkitpro/portlibs/switch"
 if "%BUILD_DIR%"=="" set "BUILD_DIR=%ROOT%\app\out\switch"
 if "%JOBS%"=="" set "JOBS=10"
+rem spongebob-nx (2026-12-20): REXGLUE_SWITCH_LINK_MODULES ON: the game's other modules (lvloader.xex, global.xex)
+rem linked into the NRO (sdk/cmake/rexglue_switch.cmake; an NRO cannot load shared libraries).
 if not exist "%BUILD_DIR%\CMakeCache.txt" (
   cmake -S "%ROOT%\app" -B "%BUILD_DIR%" -G Ninja -DCMAKE_BUILD_TYPE=Release ^
     "-DCMAKE_TOOLCHAIN_FILE=%ROOT%\tools\switch\cmake\switch-devkitA64.cmake" ^
     "-DREXSDK_DIR=%ROOT%\sdk" "-DREXGLUE_SWITCH_NVK_SDK=%NVK_SDK%" ^
-    "-DPYTHON_EXECUTABLE=%PYROOT%\python.exe" "-DPython3_EXECUTABLE=%PYROOT%\python.exe" %CMAKE_EXTRA% || exit /b 1
+    "-DPYTHON_EXECUTABLE=%PYROOT%\python.exe" "-DPython3_EXECUTABLE=%PYROOT%\python.exe" -DREXGLUE_SWITCH_LINK_MODULES=ON %CMAKE_EXTRA% || exit /b 1
 )
 rem renut-ultimate (2026-11-11, port 78; sasrt-nx's idea 27, its -GuardForms): GUARD_FORMS re-configures the folder only
 rem when its cache holds the other value (the hot sources then compile again in the other form).
