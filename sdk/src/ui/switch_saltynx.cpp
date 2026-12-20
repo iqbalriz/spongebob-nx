@@ -794,7 +794,7 @@ void Start() {
  * leaves the switch on, as before.
  */
 #ifndef REX_SWITCH_CONFIG_NAME
-#define REX_SWITCH_CONFIG_NAME "katamari.toml"
+#define REX_SWITCH_CONFIG_NAME "spongebob.toml"  // spongebob-nx (2026-12-20): was Katamari's file name (no CMake define sets it)
 #endif
 extern "C" char** __system_argv;
 extern "C" int __system_argc;

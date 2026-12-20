@@ -17,8 +17,8 @@
 #include "renut_engine/Fps.h"
 #include "renut_engine/perf/frame_stats.h"  // port 430 (Theft4-NX U22): the debug overlay's frame statistics
 #include "renut_engine/hooks.h"
-// katamari-nx: N&B's title update is not part of this port (Beautiful Katamari has no title update in the user's
-// files). The DLC installer is (2026-10-31, the user's 16 DLC packages): reNut upstream's, game-agnostic.
+// spongebob-nx (2026-12-20): SpongeBob has no title update or DLC in the user's files; the DLC installer (reNut
+// upstream's, game-agnostic) stays and finds nothing.
 #include "renut_engine/dlc_install.h"
 #include "profiler/profiler.h"
 #include "profiler/profiler_overlay.h"
@@ -34,12 +34,9 @@
 #include "renut_engine/gpu/guest/guest_records.h"  // port 679: PrepareBeforeGame
 #endif
 #include "cpu/banjo_enhancements.h"
-#if defined(KATAMARI_BUILTIN_CONFIG)
-#include "katamari_builtin_config.h"  // generated from app/katamari_switch_defaults.toml and katamari_switch.toml (CMake)
+#if defined(SPONGEBOB_BUILTIN_CONFIG)
+#include "spongebob_builtin_config.h"  // generated from app/spongebob_switch_defaults.toml and spongebob_switch.toml (CMake)
 #endif
-namespace katamari::stage_diag {
-void Start();  // src/cpu/katamari_stage_diag.cpp
-}
 namespace blur::small_alloc {
 void Enable();  // blur-nx (2026-11-17, #220; renut-ultimate port 151): src/blur_small_alloc.cpp, after setup
 }
@@ -87,6 +84,8 @@ namespace renut { void RegisterBranchThunks(); }  // port 688: src/renut_branch_
 
 extern "C" const char* RexAppBuildStamp(void);  // port 193 (TFU-nx's): src/build_stamp.cpp
 
+namespace spongebob { void StartWaitDump(); }  // spongebob_keys.cpp (kanelynch-nx's wait dump)
+
 class RenutApp : public rex::ReXApp {
 public:
     RenutApp(rex::ui::WindowedAppContext& ctx, std::string_view name, rex::PPCImageInfo info)
@@ -99,18 +98,18 @@ public:
     }
 
     // katamari-nx (2026-11-02, sa2-nx's design): the Switch build's fixed settings, compiled in and applied before
-    // katamari.toml, which holds only the player's options (a key added there still overrides these: test runs).
+    // spongebob.toml, which holds only the player's options (a key added there still overrides these: test runs).
     std::string_view BuiltInConfig() const override {
-#if defined(KATAMARI_BUILTIN_CONFIG)
-        return kKatamariBuiltInConfig;
+#if defined(SPONGEBOB_BUILTIN_CONFIG)
+        return kSpongebobBuiltInConfig;
 #else
         return {};
 #endif
     }
-    // Without a katamari.toml next to the NRO, the player's default one is written there.
+    // Without a spongebob.toml next to the NRO, the player's default one is written there.
     std::string_view DefaultConfigFile() const override {
-#if defined(KATAMARI_BUILTIN_CONFIG)
-        return kKatamariPlayerConfig;
+#if defined(SPONGEBOB_BUILTIN_CONFIG)
+        return kSpongebobPlayerConfig;
 #else
         return {};
 #endif
@@ -287,12 +286,11 @@ public:
         renut::dlc::InstallPackages(runtime());
         // One log line with every enhancement and whether it is active (src/cpu/banjo_enhancements.h).
         banjo::LogEnhancements();
-        // katamari-nx (2026-11-01): katamari_diag_game_state (off): the stage fields of the game state, as they change.
-        katamari::stage_diag::Start();
         // PC: function-level CPU profile (banjo_pc_profile_s = N seconds per report; 0 = off; from futari-nx).
         banjo::pc_profiler::Start();
         // Switch: per-thread CPU accounting, the optional sampler and the stall watchdog.
         banjo::profiler::Start();
+        spongebob::StartWaitDump();  // spongebob_wait_dump_s (spongebob_keys.cpp), off by default
         // PNG captures of the game image for testing (nfsmw_captura_cada_s = N seconds; 0 = off). Taken from
         // the presenter, so no overlay or window can cover them.
 #if BANJO_RENUT_RENDERER
@@ -375,12 +373,12 @@ public:
     }
 
     // A game_root folder next to the executable is used when no path was given.
-    // On the Switch that is sdmc:/switch/katamari-nx/game_root (the extracted disc).
+    // On the Switch that is sdmc:/switch/spongebob-nx/game_root (the extracted disc).
     void OnConfigurePaths(rex::PathConfig& paths) override {
-#if defined(KATAMARI_BUILTIN_CONFIG)
+#if defined(SPONGEBOB_BUILTIN_CONFIG)
         // The player's settings file. Not renut.toml: the test builds' full one, left on an SD card, would override
         // every built-in setting.
-        paths.config_path = rex::filesystem::GetExecutableFolder() / "katamari.toml";
+        paths.config_path = rex::filesystem::GetExecutableFolder() / "spongebob.toml";
 #endif
         if (paths.game_data_root.empty()) {
             const auto folder = rex::filesystem::GetExecutableFolder();

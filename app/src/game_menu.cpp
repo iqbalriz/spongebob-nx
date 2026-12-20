@@ -567,7 +567,8 @@ std::vector<Setting> MakeSettings(const std::string& file) {
     for (int fps = 30; fps <= 60; fps += 5)
       caps.push_back(Q(std::to_string(fps) + " fps", std::to_string(fps)));
     caps.push_back(Q(Tr(C_OFF), "Off"));
-    add(T_FRAMERATE, "frame_cap", false, std::move(caps), 0, Tr(H_FRAMERATE));
+    // spongebob-nx (2026-12-20, as kanelynch-nx): the default is "60 fps" (choice 7: Game, 30, 35, ..., 60), as frame_cap's.
+    add(T_FRAMERATE, "frame_cap", false, std::move(caps), 7, Tr(H_FRAMERATE));
   }
   add(T_HANDHELD, "banjo_renut_render_height_handheld", false,
       {C("960x540", "540", "540"), C("1024x576", "576", "576"), C("1088x612", "612", "612"),
@@ -661,7 +662,7 @@ std::vector<Setting> MakeSettings(const std::string& file) {
   }
   // katamari-nx (2026-11-24, the user: "Make sure 4xmsaa is on by default"): Katamari's default is 4x (its toml and
   // built-in settings), so the menu's reset gives 4x there; the base's default stays off (port 118).
-#if defined(KATAMARI_BUILTIN_CONFIG)
+#if defined(SPONGEBOB_BUILTIN_CONFIG_MSAA_4X)  // spongebob-nx: MSAA off by default (the base's, port 118)
   constexpr int kMsaaDefault = 2;
 #else
   constexpr int kMsaaDefault = 0;
