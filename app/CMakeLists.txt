@@ -1238,6 +1238,20 @@ foreach(_banjo_target renut_recomp renut ${_renut_module_targets})
         target_compile_definitions(${_banjo_target} PRIVATE ${_banjo_round_definitions})
     endif()
 endforeach()
+# spongebob-nx (2026-12-20): on the PC a game's other modules are shared libraries (REXGLUE_MODULE_LIBRARY_TYPE SHARED,
+# generated/dll_targets.cmake), which cannot reach the exe's globals: the generated-code checks' counters and reporters
+# (src/cpu/banjo_codegen_checks.cpp) left renut_lvloader.dll unlinked. Each module gets its own copy
+# (src/cpu/spongebob_module_checks.cpp), so the checks still run in module code. Not when the modules are linked into
+# the binary (STATIC, the Switch).
+if(NOT REXGLUE_MODULE_LIBRARY_TYPE STREQUAL "STATIC" AND NOT REXGLUE_PLATFORM_SWITCH)
+    foreach(_banjo_target ${_renut_module_targets})
+        if(TARGET ${_banjo_target})
+            target_sources(${_banjo_target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/cpu/spongebob_module_checks.cpp")
+        endif()
+    endforeach()
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/cpu/spongebob_module_checks.cpp" PROPERTIES
+        SKIP_PRECOMPILE_HEADERS ON)
+endif()
 message(STATUS "banjo: sa2-nx's CPU rounds: definitions '${_banjo_round_definitions}'")
 
 # banjo-nx (2026-11-19, the rebase; blur-nx's form, 2026-11-16): with BANJO_GENERATED_NO_TRAPPING_MATH, the files that
