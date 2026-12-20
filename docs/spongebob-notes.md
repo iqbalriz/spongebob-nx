@@ -122,3 +122,47 @@ keep them (the installer's records: runtime-only shaders in `nro_shaders`, as Ka
 - `renut2` / `renut3` (Renut on Vulkan, `input_script` START and A presses, then random sticks): title, the character
   select, the intro movie (Bink; black until the three runtime shaders were in), the opening scene and **gameplay** in
   the first level at 285 s, with the HUD. The generated-code self-checks: 0 differences.
+
+## The Switch build in Ryujinx (2026-12-20)
+
+- The NRO links the two DLL modules in (`REXGLUE_SWITCH_LINK_MODULES=ON`). Two faults only that build has (the PC loads
+  the modules as DLLs), both fixed in 8b5a81cc:
+  - `REX_INDIRECT_SHARED`: its table `rex_targets` is one for the program and stores each function as an offset from
+    `RexSiteAnchor`, but each module keeps a local anchor (`objcopy --localize-hidden`). The modules are built with
+    `-UREX_INDIRECT_SHARED` (app/CMakeLists.txt): each call site's own word, against its own module's anchor.
+  - `RENUT_FIXED_CTX`: the title's functions take the PPCContext from x27; post_codegen's module runs returned before
+    `fixed_ctx.py`, so the modules' code used x27 as a scratch register and called the title with a wrong context (wild
+    addresses 19 s in, different each run). A module run now ends with `fixed_ctx.py`. Check every Switch build with
+    `python tools/fixed_ctx_check.py app/out/switch/renut` (279 module functions writing x27 before, 0 after).
+- Ryujinx's register dump and PC after an invalid access are stale (the last call boundary), and its GDB stub drops the
+  connection on `continue`. A temporary logging hook writing a file flushed per line found the thread's real progress.
+- The shader inputs come from `tools/switch_shaders.ps1` (343 shaders: an 880 KB GLSL package and the Switch shader
+  cache). A test build loads the package from the SD, `/switch/spongebob-nx/deko3d_glsl.bin` (the installer's place);
+  without it every draw is skipped and the screen is a flat colour.
+- `emu_switch14` (420 s, HostMappedUnsafe): the title menu at 80 s, the first level's opening at 400 s, no shader failed.
+
+## Calling convention (step 2; 2026-12-20)
+
+- `tools/cc_entry_census.py` (out/cc_entry.txt): 26,084 functions, 105 read a vector register on entry (v127-v104, the
+  callee-saved ones); "pointer-reached functions reading v0 or v32-v63 on entry (must be none): **none**".
+- `tools/cc_exit_census.py` (out/cc_exit.txt): 7,504 indirect call sites, 3 with an EXIT_DEAD register read after the
+  call, all r0 by `twi 31,r0,22` (sub_82562F68 twice, sub_8254B4F8): an unconditional trap (TO = 31), the game's
+  assert, which traps whatever r0 holds. Value-independent: the exit ABI liveness stays on.
+
+## Library natives (2026-12-20/21)
+
+- `python tools/natives_find.py out/renut_image.bin --xdk 21250 --csv out/natives_found.csv`: 336 matches, 31 "yes"
+  (instruction for instruction) and 305 "check by hand" (257 of them 10-word C++ runtime "XAudio glue" frames from PGR3's
+  XDK 2099 that call PGR3's own guest addresses).
+- In (hand.txt, with their hooks in localized.txt; a hand native runs only where its function's copy is used, and this
+  port has no other copies yet): memcpy 825D2DD0 (N&B's 82C111C0), memset 825D3D30 (82C116F0's code, Katamari's
+  827E7A40 words), memmove 825D46E0 (Bangai-O's 82424250). `verify_natives1` (PC, 900 s to gameplay, the guard on every
+  call): 4.36 M, 3.29 M and 278 K calls compared, 0 differences.
+- Out: the Direct3D state flush 825086E8 (N&B's 821FBC70 words): never called under Renut, whose own Direct3D hooks
+  replace the game's flush, so no run shows it working.
+- Not yet: the other "yes" matches whose code the base's banjo_hand_natives.h lacks (Bangai-O's shader-constant
+  writers 824F0950 / 824F0A28, likely unreached under Renut as the flush is; Blur's memcpy variant 825D3258; PGR3's
+  memchr, strrchr, strlen, _fpclass, round-to-even and integer classifier; PGR4's strcmp and memcmp; Katamari's C runtime
+  words at 825D6850, 825D6AE0, 825DB950, 825DC160, 825E2200, 825E8C18; Beautiful Katamari's / PGR4's Direct3D ones at
+  824E7C00-824E8CA0; XAudio's GetValues and glue). Each needs its namespace copied with its helpers and a guard run; the
+  console guard build and the no-guard play test wait for the user's go (console runs only at the user's word).

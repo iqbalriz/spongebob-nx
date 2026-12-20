@@ -360,8 +360,10 @@ extern "C" void RexPromotedMismatch(unsigned target) noexcept {
 extern "C" void RexIndirectCensus(unsigned function, unsigned site, unsigned target) noexcept {
   // culdcept-nx (2026-11-19): a call through a pointer outside the image (a null vtable entry, a callback never set)
   // names its guest function and site before the dispatcher's "unregistered function" stop, which names only the target.
-  if (target < 0x82000000u || target >= 0x84000000u) [[unlikely]]
-    REXLOG_ERROR("[census] indirect call to {:08X} from sub_{:08X} (site {:08X})", target, function, site);
+  // spongebob-nx (2026-12-20): named once, when its site first records that target. It was every call: a game whose
+  // XexLoadImage modules sit at 0x88000000 (Plankton's Robotic Revenge) calls into them all the time, and the error
+  // lines (100 MB in a 20-minute census) rotated the census's own lines out of the log.
+  const bool outside = target < 0x82000000u || target >= 0x84000000u;
   const uint64_t key = (uint64_t(function) << 32) | site;
   Stripe& stripe = g_stripes[(key * 0x9E3779B97F4A7C15ull) >> 58];
   std::lock_guard<std::mutex> lock(stripe.mutex);
@@ -369,11 +371,15 @@ extern "C" void RexIndirectCensus(unsigned function, unsigned site, unsigned tar
   ++s.total;
   for (int i = 0; i < 4; ++i) {
     if (s.target[i] == target || s.count[i] == 0) {
+      if (outside && s.count[i] == 0) [[unlikely]]
+        REXLOG_ERROR("[census] indirect call to {:08X} from sub_{:08X} (site {:08X})", target, function, site);
       s.target[i] = target;
       ++s.count[i];
       return;
     }
   }
+  if (outside && s.other == 0) [[unlikely]]
+    REXLOG_ERROR("[census] indirect call to {:08X} from sub_{:08X} (site {:08X})", target, function, site);
   ++s.other;
 }
 

@@ -14,3 +14,10 @@
 # (ARM) profile of the package rc1 (out/emu_runs/emu10_profile), ARM samples in brackets.
 
 # kanelynch-nx (2026-12-04) and spongebob-nx (2026-12-20): Katamari's entries taken out; this game's come from its own profiles.
+# spongebob-nx (2026-12-20): natives of the natives library that tools/natives_find.py --xdk 21250 finds in this game's
+# image instruction for instruction ("yes" in out/natives_found.csv) and whose code the base's banjo_hand_natives.h has.
+825D2DD0 id=82C111C0 exact=r3   # C runtime memcpy, N&B's 82C111C0 words (332 words; verify_natives1: 4.36 M calls compared, 0 differences)
+825D3D30 id=82C116F0   # C runtime memset, Katamari's 827E7A40 words (40 words; verify_natives1: 3.29 M calls compared, 0 differences)
+825D46E0 id=82424250 exact=r3   # C runtime memmove, Bangai-O's 82424250 words (47 words; verify_natives1: 278 K calls compared, 0 differences)
+# 825086E8 (Direct3D state flush, N&B's 821FBC70 words) taken out: never called under Renut, whose Direct3D hooks do the
+# flush themselves (verify_natives1: not reached), so no run shows it right.

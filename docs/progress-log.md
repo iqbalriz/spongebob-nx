@@ -37,3 +37,8 @@ One line per step, newest last. Times are local (the PC's clock).
   inputs made with `tools/switch_shaders.ps1` (343 shaders, an 880 KB GLSL package), the package on the emulator SD
   (`/switch/spongebob-nx/deko3d_glsl.bin`, as the installer will put it): `emu_switch14`, **the title menu at 80 s and
   the first level's opening at 400 s in Ryujinx**, no shader failed.
+- 2026-12-21 00:xx-01:3x: step 1's census (`cg13_level1b`, 1200 s to gameplay): CG-13's sites are VMX code plus one
+  float-property setter, judged harmless, so the one flush mode stays on; the rest in docs/spongebob-near-exact.md. The
+  census's per-call error line for module targets now names each once (it rotated the census out of the log).
+  Promotions (256 sites) and no-cache sites (14) written. Step 2: entry census none, exit reads all `twi 31` traps.
+  Library natives: memcpy, memset, memmove in, 0 differences in the guard (verify_natives1); the state flush out.
