@@ -88,8 +88,8 @@ void ViewportLogAfter(const char *what, u32 device) {
   const u32 tl = d.W(native::off::WindowScissorTL), br = d.W(native::off::WindowScissorBR);
   RGPU_INFO("[vplog]   after {}: viewport {} {} {} {} | scissor rect {} {} {} {} test {} | window {},{} - {},{} | "
             "vport x {} + {} y {} + {}",
-            what, f(0x3160), f(0x3164), f(0x3168), f(0x316C), i32(d.W(0x317C)), i32(d.W(0x3180)), i32(d.W(0x3184)),
-            i32(d.W(0x3188)), d.W(0x2E48), tl & 0x7FFF, (tl >> 16) & 0x7FFF, br & 0x7FFF, (br >> 16) & 0x7FFF,
+            what, f(0x32E0), f(0x32E4), f(0x32E8), f(0x32EC), i32(d.W(0x32FC)), i32(d.W(0x3300)), i32(d.W(0x3304)),  // spongebob-nx: 0x3160->0x32E0, 0x3164->0x32E4, 0x3168->0x32E8, 0x316C->0x32EC, 0x317C->0x32FC, 0x3180->0x3300, 0x3184->0x3304
+            i32(d.W(0x3308)), d.W(0x3000), tl & 0x7FFF, (tl >> 16) & 0x7FFF, br & 0x7FFF, (br >> 16) & 0x7FFF,  // spongebob-nx: 0x3188->0x3308, 0x2E48->0x3000
             f(0x2908), f(0x290C), f(0x2910), f(0x2914));
 }
 
