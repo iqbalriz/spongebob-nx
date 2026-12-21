@@ -55,3 +55,7 @@ One line per step, newest last. Times are local (the PC's clock).
   script's integer-as-float-bits slot indexes (spongebob-notes.md, "The hub's missing heroes"). app/out/switch
   configured with -DBLUR_FPCR_ONE_MODE=OFF: emu_exact2 loads all five heroes, shows them on the hub and reaches the
   first level. The release folder and the console wait for the user's word.
+- 2026-12-21 (night): the release NRO with CG-13 off (app/out/switch-release, 67,447,854 bytes, sha256 e2c81039...) on
+  the console: the user confirmed all five heroes on the hub and the game going on into the level; no new crash log.
+  The card's pipeline_list.bin is now 208,914 bytes (the input for the coverage levels). Local co-op (up to 4
+  players, drop-in: HUDPlayerJoinWidget) is not tested yet; the SDK's Switch input gives the game 4 players.
