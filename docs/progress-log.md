@@ -90,3 +90,5 @@ One line per step, newest last. Times are local (the PC's clock).
   check_release.py on the live page, the v1.0.0 release with the PGO NRO (5dcdf69d).
 - 2026-12-22: Pages on (master, root) for the installer: check_release.py on https://iqbalriz.github.io/spongebob-nx-installer/
   found 5 of 5 release files as the manifest names them. Next: the user's v1.0.0 release with the PGO NRO.
+- 2026-12-22: v1.0.0 released on GitHub by the user ("spongebob-nx 1.0.0"); its spongebob-nx.nro downloaded and
+  checked: 71,805,998 bytes, sha256 5dcdf69d..., the PGO NRO the installer ships.
