@@ -42,3 +42,11 @@ One line per step, newest last. Times are local (the PC's clock).
   census's per-call error line for module targets now names each once (it rotated the census out of the log).
   Promotions (256 sites) and no-cache sites (14) written. Step 2: entry census none, exit reads all `twi 31` traps.
   Library natives: memcpy, memset, memmove in, 0 differences in the guard (verify_natives1); the state flush out.
+- 2026-12-21 (day): promotions built and verified (verify_promo1, 900 s to gameplay: 1.66 billion promoted calls
+  checked, 0 differences). Step 8: the Bink movies as H.265 (spongebob_bink_hevc.cpp, pgr4-nx's path; needs the fresh
+  codegen to take the hook), shown in Ryujinx with the software decoder (emu_movies1); the .360 data as LZ4 (PC packed1
+  plays the first level from the packed copy). 1.2 GB -> about 520 MB. The installer (spongebob-nx-installer): game.json,
+  the Bink re-encode, the "xex" records coding, the port's chain (py, renut_hlsl, uam, bnx7); test/full_node.mjs +
+  check_zip.py OK (340 shaders, 452 variants); the package with the release-shaders NRO (app/out/switch-release,
+  66.9 MB) in Ryujinx (emu_pkg1): the page's GLSL and cache taken, the opening scene drawn. Coverage levels wait for a
+  console pipeline list. Handoffs for the base in ../out/base-handoff-spongebob.md.

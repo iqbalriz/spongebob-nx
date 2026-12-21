@@ -166,3 +166,47 @@ keep them (the installer's records: runtime-only shaders in `nro_shaders`, as Ka
   words at 825D6850, 825D6AE0, 825DB950, 825DC160, 825E2200, 825E8C18; Beautiful Katamari's / PGR4's Direct3D ones at
   824E7C00-824E8CA0; XAudio's GetValues and glue). Each needs its namespace copied with its helpers and a guard run; the
   console guard build and the no-guard play test wait for the user's go (console runs only at the user's word).
+
+## Smaller game files (step 8; 2026-12-21)
+
+The game folder by kind (first 4 bytes): 10 Bink 1 movies (`BIKi`, 616 MB, MOVIES/HD: five 1280x720 for 16:9, five
+640x480 for 4:3, 29.97 fps, three stereo Bink audio tracks each), 410 `.360` data packages (418 MB), 9 FMOD `FSB5`
+banks (148 MB, XMA), the three executables (6.7 MB) and the disc's update packages (`$SystemUpdate`, skipped).
+
+- **Movies, Bink to H.265** (`app/src/cpu/spongebob_bink_hevc.cpp`, pgr4-nx's path): this game's Bink library is a
+  2010 build (its BINK section 8277F200-8278F7C0). Its video decode is `sub_82788B38` (r3 the frame buffers, r6 the
+  frame's video data, r8 its end; four calls of the plane decode `sub_82786820`), called from `sub_82781344` and
+  `sub_82781E14`. Unlike PGR3's, PGR4's and Kameo's it does not store FrameNum (Blur's does not either), so the hook
+  leaves it alone. `tools/bik_hevc_pack.py` (libx265, fraction 0.22, gop 120): 616.9 MB to 183 MB (the video 563 MB
+  to 104 MB; the Bink audio tracks stay). `--check` on NTSC_169_NICK: every byte outside the video data the same,
+  every tag in place, PSNR every 30th frame mean 62.1 dB, lowest 52.1.
+  - A new hook needs a fresh code generation: `tools/direct_calls.py` turns calls of functions without a hook into
+    `__imp__` calls, and the first build (incremental) called `__imp__sub_82788B38` from both callers, past the hook.
+  - PC (`packed1` / `packed2`, the packed copy): the hook reads every frame's tag (form 0: Bink has word-swapped the
+    packet); the PC has no H.265 decoder, so it logs that and shows nothing for those movies.
+  - Ryujinx (`emu_movies1`, `spongebob_hevc_nvdec = false`, FFmpeg's software decoder): the logos and 300 frames of
+    the intro shown from H.265 into Bink's buffers with the right colours; the title menu and the opening scene
+    follow. The console's NVDEC decode is not measured yet (Blur's figure: 2.9-3.2 ms a frame plus 0.5 ms copy).
+- **Data, LZ4**: the `.360` packages (zlib estimate 39 %); on the PC copy `tools/lz4b_pack.py` made 368 of them
+  (those of 4 KB or more) into `.360.lz4b`, and the copy's whole folder went from 574 MB (without the movies) to
+  338 MB. `packed1` (PC, 700 s) plays the first level from it.
+- **Sound**: FMOD FSB5 banks of XMA, already compressed (zlib: 96.5 %): kept as they are. No PCM in the game, so no
+  Opus step (the installer's note says so).
+- Whole folder: 1.2 GB to about 520 MB with both.
+
+## The web installer (2026-12-21)
+
+`spongebob-nx-installer`, from the ultimate base's installer:
+- game.json: the `.360` packages LZ4, the `.xex` files as they are, the Bink movies as H.265 (pgr4-nx-installer's
+  `lib/biks.js` and `wasm/bink`), the XMA sound kept.
+- Shaders: 37 in default.xex (the page scans it), 303 in `sponge/lvloader/lvloader.xex` as one record of a new coding,
+  `xex` (the page decodes the module as it decodes default.xex; `tools/spongebob_shader_records.py` writes the record,
+  the installer's `test/xex_record_node.mjs` finds all 303 at their places), 3 made at run time built into the
+  release NRO (`tools/renut_release_shaders.py --keep out/spongebob_shader_records.json`).
+- The page's chain from this port: `tools/sync_from_base.py --base ../spongebob-nx` (the template's passes were the
+  base's of early December), `wasm/renut_hlsl` and `wasm/uam` rebuilt (BANJO_NX = this port, EMSDK E:/tools/emsdk,
+  CMAKE_BIN = VS 2022 Build Tools' CMake), `CACHE_TAG` bnx7. `test/uam_native_node.mjs`: the page's uam gives the PC
+  uam.exe's DKSH byte for byte on all 343 shaders.
+- Shader coverage (95 / 99 %): the emulator's pipeline list has 48 pipelines, too few to calibrate the cuts
+  (`tools/predict_curve.py` with its first 75 %: 95 % never reached). The levels need a console session's
+  `pipeline_list.bin`.
