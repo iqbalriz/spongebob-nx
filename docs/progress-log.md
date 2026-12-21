@@ -82,3 +82,6 @@ One line per step, newest last. Times are local (the PC's clock).
   the heavy windows (under 55 fps) 49.2 against 48.8 fps: the game's own thread, which PGO hardly moves (the
   user felt no difference). No new errors. PGO NRO chosen for the installer. Putting it back on the card failed: the
   console's sys-autopilot dropped every connection after the third upload attempt (the console still pings).
+- 2026-12-22: the card is back to the PGO NRO (the third upload attempt had written it: hash 5dcdf69d) and the user's
+  own toml (with their renut_lsfg_mode = 0 line; hash matched). Installer 810cdb9: release files with the PGO NRO
+  (manifest nro_sha256 5dcdf69d...); full_node + check_zip OK at 95 and 99, the same cache hashes as faaaac5.
