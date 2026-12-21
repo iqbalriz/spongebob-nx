@@ -210,3 +210,28 @@ banks (148 MB, XMA), the three executables (6.7 MB) and the disc's update packag
 - Shader coverage (95 / 99 %): the emulator's pipeline list has 48 pipelines, too few to calibrate the cuts
   (`tools/predict_curve.py` with its first 75 %: 95 % never reached). The levels need a console session's
   `pipeline_list.bin`.
+
+## The hub's missing heroes: CG-13 off (2026-12-21)
+
+On the console and in Ryujinx the hub after the opening showed only Mr. Krabs; on the PC it shows SpongeBob, Patrick,
+Sandy and Squidward with him, and the game went on from there only on the PC (the Switch stayed on the hub's
+letterbox camera). The read trace (`masseffect_io_trace_record`) showed the main-menu load open all five heroes'
+packages on the PC (`spngebob`, `sboutf01`, `patstar`, ... `mrkrabs`, `mkoutf01`) and only the last, `mrkrabs` and
+`mkoutf01`, on the Switch.
+
+The chain, found with temporary logs in the generated code (removed again):
+
+- `sub_88414AF0` (global module) walks a five-slot hero roster (72 bytes a slot, from `sub_88344A60`'s table + 20)
+  and loads each slot's packages. On the Switch slot 0 held Mr. Krabs and slots 1-4 were empty.
+- `sub_883E0FB8` fills the roster from the script; its slot index is the script argument read by `sub_882DA730`:
+  `sub_882E71F0` returns the argument in f1 (`lfs`), and `sub_882DA730` stores it with `stfs` and loads the word
+  back with `lwz`. The script passes integers as float bits: 1-4 are denormal singles.
+- The Switch build had CG-13 (`BLUR_FPCR_ONE_MODE`, on by default there) on: all guest float code in the flush mode,
+  so `lfs` / `stfs` of a denormal give 0. Every hero went to slot 0, and the last one written stayed. The Xenon's
+  scalar FPU keeps denormals, as the PC build (CG-13 off) does.
+
+Step 1's census (`cg13_level1b`) did not show this: its sites were all in the main image, none in the global module
+where the script engine is. The fix: the Switch folders are configured with `-DBLUR_FPCR_ONE_MODE=OFF` (exact float
+mode, the `msr fpcr` switches back). With it Ryujinx (`emu_exact2`, 360 s with the read trace) opens all five heroes
+at 29-30 s as the PC does, shows the five on the hub, and goes on into the first level with SpongeBob. The earlier
+factory difference (object id 2AA9A009 got another descriptor on the Switch) was most likely the same cause.

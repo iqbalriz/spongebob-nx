@@ -50,3 +50,8 @@ One line per step, newest last. Times are local (the PC's clock).
   check_zip.py OK (340 shaders, 452 variants); the package with the release-shaders NRO (app/out/switch-release,
   66.9 MB) in Ryujinx (emu_pkg1): the page's GLSL and cache taken, the opening scene drawn. Coverage levels wait for a
   console pipeline list. Handoffs for the base in ../out/base-handoff-spongebob.md.
+- 2026-12-21 (evening): console run1 (release package): movies on NVDEC, gameplay 59.8 fps, no crash in 6 minutes,
+  but the hub showed only Mr. Krabs and stayed on its camera (Ryujinx the same). Cause: CG-13's flush mode zeroes the
+  script's integer-as-float-bits slot indexes (spongebob-notes.md, "The hub's missing heroes"). app/out/switch
+  configured with -DBLUR_FPCR_ONE_MODE=OFF: emu_exact2 loads all five heroes, shows them on the hub and reaches the
+  first level. The release folder and the console wait for the user's word.

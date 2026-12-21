@@ -132,8 +132,11 @@ endif()
 # about 1.2 million a second on the PC; blur-nx's console +4.6 % fps). OFF by default in the PC build, which stays
 # exact: the census counts what the Switch build changes only where the mode still switches
 # (tools/cg13_census.ps1). An existing build folder keeps its cached value: -DBLUR_FPCR_ONE_MODE=ON / OFF changes it.
+# spongebob-nx (2026-12-21): OFF for this game. Its script engine passes integers as float bits through lfs / stfs
+# (global module, sub_882DA730): the flush mode zeroes the small ones and the hub loses four of its five heroes
+# (docs/spongebob-notes.md, "The hub's missing heroes").
 if(REXGLUE_PLATFORM_SWITCH)
-    set(_blur_fpcr_one_mode_default ON)
+    set(_blur_fpcr_one_mode_default OFF)
 else()
     set(_blur_fpcr_one_mode_default OFF)
 endif()
