@@ -64,3 +64,7 @@ One line per step, newest last. Times are local (the PC's clock).
   Ryujinx (emu_pkg6) to the hub with all five heroes and into the first level, its cache kept.
 - 2026-12-21 (late): local co-op tested by the user on the console with 4 players: it works (players join and
   play); the frame rate drops with 4 players, as expected (not measured: logging off in the player toml).
+- 2026-12-21 (night): PGO step 9 started at the user's word ("Start PGO+LTO"): the instrumented NRO
+  (E:\sbpgo\build_gen.bat: BANJO_PGO=generate, LTO, in place, CG-13 off, profile folder E:/sbpgo/pgo-inplace; 93,756,462
+  bytes, sha256 0d63466e...) boots in Ryujinx and writes its stream (emu_pgogen1); on the card (hash matched; the
+  card's release NRO e2c81039 is the installer's release/spongebob-nx.nro). Waiting for the user's training session.
