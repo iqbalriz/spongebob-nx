@@ -85,3 +85,6 @@ One line per step, newest last. Times are local (the PC's clock).
 - 2026-12-22: the card is back to the PGO NRO (the third upload attempt had written it: hash 5dcdf69d) and the user's
   own toml (with their renut_lsfg_mode = 0 line; hash matched). Installer 810cdb9: release files with the PGO NRO
   (manifest nro_sha256 5dcdf69d...); full_node + check_zip OK at 95 and 99, the same cache hashes as faaaac5.
+- 2026-12-22: pushed at the user's word: spongebob-nx master (384a3f05) and spongebob-nx-installer master (810cdb9) to
+  github.com/iqbalriz; history scanned first (no email, console address or user folder). Next: Pages on the installer,
+  check_release.py on the live page, the v1.0.0 release with the PGO NRO (5dcdf69d).
