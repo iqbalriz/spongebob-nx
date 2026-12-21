@@ -262,3 +262,18 @@ make them cover more of the game.
 Seen in Ryujinx (`emu_exact2`, `emu_pkg6`): a white area over the picture for a moment (a whole white
 frame during a load, a white wedge over the first level at 303 s). The user saw none of it on the console (asked
 2026-12-21): Ryujinx only, left alone.
+
+## PGO + LTO (2026-12-22)
+
+Step 9 of the base's prompt, with the tree unchanged between the training build and the final one and CG-13 off in
+both. Build scripts outside the repository (a folder without spaces, for GCC's parallel LTO link):
+
+- Training: `BANJO_PGO=generate`, `BANJO_SWITCH_LTO=ON`, in-place copies, `BANJO_PGO_DIR_IN_PLACE` its own profile
+  folder, `BLUR_FPCR_ONE_MODE=OFF`; make at the end of PATH. 93.8 MB NRO.
+- The user's session (solo and 4-player co-op) wrote one stream; `tools/pgo_merge.py STREAMS PROFILE --gen-build
+  TRAINING.nro` merged it into 534 .gcda files.
+- Final: the same options with `BANJO_PGO=use` and `BANJO_RENUT_RELEASE_SHADERS=ON`. 71.8 MB NRO (the plain release:
+  67.4 MB). `tools/pgo_profile_check.py BUILD` found every function of its three sources in the profile;
+  `tools/fixed_ctx_check.py BUILD/renut` (the unstripped ELF, not renut.stripped.elf) found 0 x27 changes.
+- The LTO link's "register of 'rex_ctx_reg' used for multiple global register variables" warnings (11 here) are known
+  from Kane & Lynch's shipped build; fixed_ctx_check is what decides.

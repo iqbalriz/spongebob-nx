@@ -68,3 +68,10 @@ One line per step, newest last. Times are local (the PC's clock).
   (E:\sbpgo\build_gen.bat: BANJO_PGO=generate, LTO, in place, CG-13 off, profile folder E:/sbpgo/pgo-inplace; 93,756,462
   bytes, sha256 0d63466e...) boots in Ryujinx and writes its stream (emu_pgogen1); on the card (hash matched; the
   card's release NRO e2c81039 is the installer's release/spongebob-nx.nro). Waiting for the user's training session.
+- 2026-12-22: the user's training session on the console gave one stream (banjo_pgo_1.stream, 5.3 MB, written
+  00:50); merged with tools/pgo_merge.py --gen-build into E:/sbpgo/pgo-inplace (534 .gcda files, sum_max 1,108,301,824).
+  The optimised NRO (E:\sbpgo\build_use.bat: BANJO_PGO=use, LTO, in place, release shaders, CG-13 off, same tree as the
+  training build): 71,805,998 bytes, sha256 5dcdf69d...; pgo_profile_check 0 functions missing or changed in all three
+  sources; fixed_ctx_check 45,020 functions, 0 change x27. Its LTO link warns 11 times "register of 'rex_ctx_reg' used
+  for multiple global register variables" (Kane & Lynch's shipped 1.0.1 build: 107 times; the x27 check is the test).
+  On the card in place of the training NRO (hash matched). Next: the console A/B against the release e2c81039.
