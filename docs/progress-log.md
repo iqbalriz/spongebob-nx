@@ -75,3 +75,10 @@ One line per step, newest last. Times are local (the PC's clock).
   sources; fixed_ctx_check 45,020 functions, 0 change x27. Its LTO link warns 11 times "register of 'rex_ctx_reg' used
   for multiple global register variables" (Kane & Lynch's shipped 1.0.1 build: 107 times; the x27 check is the test).
   On the card in place of the training NRO (hash matched). Next: the console A/B against the release e2c81039.
+- 2026-12-22: console A/B, PGO NRO 5dcdf69d against the release e2c81039, both solo (the user's route through the hub
+  and a level, about 5 minutes each), the user's toml plus log_level "info" (out/console/ab, tools/renut_log_ab.py):
+  in a level 53.4 against 51.3 fps (+4 %), render thread 1.42 against 2.49 ms a frame, GPU 7.1 against 7.3 ms;
+  median game frame 17.25 against 18.25 ms, frames over 17 ms 54 against 70 %, mean 1 % low 29.0 against 27.4 fps;
+  the heavy windows (under 55 fps) 49.2 against 48.8 fps: the game's own thread, which PGO hardly moves (the
+  user felt no difference). No new errors. PGO NRO chosen for the installer. Putting it back on the card failed: the
+  console's sys-autopilot dropped every connection after the third upload attempt (the console still pings).

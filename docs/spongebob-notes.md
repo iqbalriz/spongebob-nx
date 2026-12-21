@@ -277,3 +277,9 @@ both. Build scripts outside the repository (a folder without spaces, for GCC's p
   `tools/fixed_ctx_check.py BUILD/renut` (the unstripped ELF, not renut.stripped.elf) found 0 x27 changes.
 - The LTO link's "register of 'rex_ctx_reg' used for multiple global register variables" warnings (11 here) are known
   from Kane & Lynch's shipped build; fixed_ctx_check is what decides.
+
+Console A/B (2026-12-22, solo, about 5 minutes each, `tools/renut_log_ab.py`): the PGO NRO ran 53.4 fps in the
+levels against the plain release's 51.3 (+4 %), its render thread 1.42 ms a frame against 2.49, the GPU the same
+(7.1 / 7.3 ms). The slow scenes stay slow (49.2 against 48.8 fps): there the game's own thread takes 20-25 ms a frame
+with the GPU at 7-9 ms, the kind of scene earlier ports found PGO cannot help (port-lessons: one CPU thread of game
+code). The installer ships the PGO NRO.
