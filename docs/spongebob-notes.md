@@ -235,3 +235,29 @@ where the script engine is. The fix: the Switch folders are configured with `-DB
 mode, the `msr fpcr` switches back). With it Ryujinx (`emu_exact2`, 360 s with the read trace) opens all five heroes
 at 29-30 s as the PC does, shows the five on the hub, and goes on into the first level with SpongeBob. The earlier
 factory difference (object id 2AA9A009 got another descriptor on the Switch) was most likely the same cause.
+
+## Shader coverage levels (2026-12-21)
+
+The user copied the card's `pipeline_list.bin` after the console session that confirmed the hub fix (208,914 bytes,
+149 pipelines, 17 of the game's 272 pixel shaders drawn: the opening, the hub and the start of the first level).
+`tools/predict_curve.py` with the list's first 25 / 50 / 75 % as the sample and the whole list as the truth: 25 and
+50 % never reach 99 %; 75 % reaches 95 % at score >= 0.1818 and 99 % at >= 0.1071 (Kane & Lynch's method).
+`tools/deko3d_variant_predict.py` on the whole list: 3,037 pipelines. The release command, in spongebob-nx-installer
+(installer faaaac5):
+
+    python tools/make_release.py --port ../spongebob-nx --nro ../spongebob-nx/app/out/switch-release/renut.nro
+      --game ../game --version 1.0.0 --records ../spongebob-nx/out/spongebob_shader_records.json
+      --pipeline-list <the card's list> --predicted <predicted.txt> --coverage 95:0.1818 --coverage 99:0.1071
+      --variant-arg=--shipped-only --variant-arg=--code-copy --variant-arg=4:6 --variant-arg=--res-copies
+      --variant-arg=--res-odd-heights
+    node test/full_node.mjs ../game OUT.zip --native-glsl=../spongebob-nx/out/deko3d_shaders/glsl_opt --reference [--coverage=99]
+    python test/check_zip.py OUT.zip ../game
+
+95 %: 1,879 variants (about 25.6 MB on the card), 99 %: 105 more (27.1 MB). Both levels pass full_node and
+check_zip. The 95 % package in Ryujinx (`emu_pkg6`, 360 s): the cache read (2,221 variants), kept and grown a little
+(18,683,956 -> 18,983,044 bytes), all five heroes loaded, the hub and the first level reached. The levels are only
+as wide as the one session: a later, longer console session's list (merged with tools/pipeline_list_merge.py) would
+make them cover more of the game.
+
+Seen in Ryujinx (`emu_exact2`, `emu_pkg6`), not yet judged: a white area over the picture for a moment (a whole white
+frame during a load, a white wedge over the first level at 303 s). The console session reported nothing like it.

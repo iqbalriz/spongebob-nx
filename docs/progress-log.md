@@ -59,3 +59,6 @@ One line per step, newest last. Times are local (the PC's clock).
   the console: the user confirmed all five heroes on the hub and the game going on into the level; no new crash log.
   The card's pipeline_list.bin is now 208,914 bytes (the input for the coverage levels). Local co-op (up to 4
   players, drop-in: HUDPlayerJoinWidget) is not tested yet; the SDK's Switch input gives the game 4 players.
+- 2026-12-21 (late): the 95 / 99 % shader levels from the console's list (cuts 0.1818 / 0.1071; 1,879 + 105
+  variants); installer faaaac5 with the CG-13-off NRO; full_node + check_zip OK at both levels; the package in
+  Ryujinx (emu_pkg6) to the hub with all five heroes and into the first level, its cache kept.
