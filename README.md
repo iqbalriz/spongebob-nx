@@ -18,6 +18,10 @@ is on the [releases page](https://github.com/iqbalriz/spongebob-nx/releases), fo
 - The game recompiled for the Switch: its executable and both of its code modules (`global.xex`, `lvloader.xex`).
 - A native Switch renderer (Renut on deko3d): the 3D image at 1280x720 handheld and docked, up to 60 frames a second
   by default. MSAA and SMAA are there, off by default: the Xbox 360 shows no anti-aliasing.
+- Local co-op for up to 4 players, as on the Xbox 360 (players drop in with their own pads or Joy-Cons).
+- The release NRO built with profile-guided and link-time optimisation (PGO + LTO), trained on the console: in a
+  console A/B it ran the levels 4 % faster than the plain build, with its render thread 43 % lighter. A few heavy
+  scenes still dip below 60 (about 49 fps): there the game's own logic thread is the limit.
 - The game menu (hold A+B+X+Y+L+R): language, frame cap, resolution for each mode, MSAA and SMAA, brightness, rumble,
   the button layout, sideways Joy-Cons and the menu's own look.
 - Smaller on the SD card: the movies as H.265 (played by the Switch's video hardware) when the installer re-encodes
