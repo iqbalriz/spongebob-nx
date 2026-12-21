@@ -62,3 +62,5 @@ One line per step, newest last. Times are local (the PC's clock).
 - 2026-12-21 (late): the 95 / 99 % shader levels from the console's list (cuts 0.1818 / 0.1071; 1,879 + 105
   variants); installer faaaac5 with the CG-13-off NRO; full_node + check_zip OK at both levels; the package in
   Ryujinx (emu_pkg6) to the hub with all five heroes and into the first level, its cache kept.
+- 2026-12-21 (late): local co-op tested by the user on the console with 4 players: it works (players join and
+  play); the frame rate drops with 4 players, as expected (not measured: logging off in the player toml).
