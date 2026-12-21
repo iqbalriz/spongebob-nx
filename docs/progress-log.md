@@ -88,3 +88,5 @@ One line per step, newest last. Times are local (the PC's clock).
 - 2026-12-22: pushed at the user's word: spongebob-nx master (384a3f05) and spongebob-nx-installer master (810cdb9) to
   github.com/iqbalriz; history scanned first (no email, console address or user folder). Next: Pages on the installer,
   check_release.py on the live page, the v1.0.0 release with the PGO NRO (5dcdf69d).
+- 2026-12-22: Pages on (master, root) for the installer: check_release.py on https://iqbalriz.github.io/spongebob-nx-installer/
+  found 5 of 5 release files as the manifest names them. Next: the user's v1.0.0 release with the PGO NRO.
