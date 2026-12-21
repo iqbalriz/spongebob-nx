@@ -259,5 +259,6 @@ check_zip. The 95 % package in Ryujinx (`emu_pkg6`, 360 s): the cache read (2,22
 as wide as the one session: a later, longer console session's list (merged with tools/pipeline_list_merge.py) would
 make them cover more of the game.
 
-Seen in Ryujinx (`emu_exact2`, `emu_pkg6`), not yet judged: a white area over the picture for a moment (a whole white
-frame during a load, a white wedge over the first level at 303 s). The console session reported nothing like it.
+Seen in Ryujinx (`emu_exact2`, `emu_pkg6`): a white area over the picture for a moment (a whole white
+frame during a load, a white wedge over the first level at 303 s). The user saw none of it on the console (asked
+2026-12-21): Ryujinx only, left alone.
