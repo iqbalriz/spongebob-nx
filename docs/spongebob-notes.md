@@ -263,6 +263,26 @@ Seen in Ryujinx (`emu_exact2`, `emu_pkg6`): a white area over the picture for a 
 frame during a load, a white wedge over the first level at 303 s). The user saw none of it on the console (asked
 2026-12-21): Ryujinx only, left alone.
 
+### The raw vertex inputs' constants (2026-12-23)
+
+1.0.0's variant lists lack the constants of the raw vertex inputs (ids 1430-1461 and 1470-1479,
+`pgr3_gpu_raw_vertex_inputs`, on by default), so every drawn vertex shader was compiled on the console the first time.
+The release command now ends with `--variant-arg=--raw-inputs=<the card's list> --variant-arg=--generic` (NRO:
+E:/sbpgo/use1/renut.nro, the list ../pipeline_list.bin, out/console/pred/predicted.txt; the rest as above).
+
+| | 1.0.0's lists | with both options |
+|---|---|---|
+| variants, 95 / 99 % | 1,879 / 1,984 | 2,998 / 3,103 |
+| vertex lines with raw constants, 95 % list | 0 of 309 | 198 of 507 |
+| `deko3d_shaders.bin`, 95 / 99 % | 18.7 / 19.0 MB | 24.8 / 25.1 MB |
+| compiled at run time (95 % package, Ryujinx, 300 s) | 70, all vertex shaders with raw constants | 0 |
+
+The 70 were 1 `uam: BLOCKING`, 24 `uam: blocking` and 40 `background` lines (the log stops the last two at 64), counted
+with `s4ep2_deko3d_log_every_compile`; the cache grew by the same 70. The old package's run reached the hub's talk, the
+new one's the hub's play. `emu_pkg6`'s log above shows no raw
+constants at all (its toml had both enhancement switches off; whether that is why was not checked). The layouts come from the drawn pipelines: 51 vertex shaders that are only in predicted pipelines
+have no known layout and may still compile on the console. `--raw-inputs` alone gives 1,894 / 1,999 variants.
+
 ## PGO + LTO (2026-12-22)
 
 Step 9 of the base's prompt, with the tree unchanged between the training build and the final one and CG-13 off in

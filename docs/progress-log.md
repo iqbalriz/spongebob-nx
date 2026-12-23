@@ -92,3 +92,7 @@ One line per step, newest last. Times are local (the PC's clock).
   found 5 of 5 release files as the manifest names them. Next: the user's v1.0.0 release with the PGO NRO.
 - 2026-12-22: v1.0.0 released on GitHub by the user ("spongebob-nx 1.0.0"); its spongebob-nx.nro downloaded and
   checked: 71,805,998 bytes, sha256 5dcdf69d..., the PGO NRO the installer ships.
+- 2026-12-23: the installer's variant lists made again with `--raw-inputs` and `--generic` (same NRO, lists and levels,
+  version still 1.0.0): 95 / 99 % 2,998 / 3,103 variants (were 1,879 / 1,984). The 95 % package in Ryujinx compiled 0
+  shaders at run time, 1.0.0's 70 (all vertex shaders with raw constants). full_node and check_zip OK at both levels.
+  Not tried on the console, not pushed. Details: spongebob-notes.md, "The raw vertex inputs' constants".
