@@ -96,3 +96,5 @@ One line per step, newest last. Times are local (the PC's clock).
   version still 1.0.0): 95 / 99 % 2,998 / 3,103 variants (were 1,879 / 1,984). The 95 % package in Ryujinx compiled 0
   shaders at run time, 1.0.0's 70 (all vertex shaders with raw constants). full_node and check_zip OK at both levels.
   Not tried on the console, not pushed. Details: spongebob-notes.md, "The raw vertex inputs' constants".
+- 2026-12-23: 1.0.1 pushed at the user's word (installer 6f20336, port 6377495f): the variant lists above, the NRO still
+  1.0.0's (5dcdf69d). The live page: version 1.0.1, check_release 5 of 5. Next: the user's v1.0.1 release on GitHub.
