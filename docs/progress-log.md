@@ -98,3 +98,5 @@ One line per step, newest last. Times are local (the PC's clock).
   Not tried on the console, not pushed. Details: spongebob-notes.md, "The raw vertex inputs' constants".
 - 2026-12-23: 1.0.1 pushed at the user's word (installer 6f20336, port 6377495f): the variant lists above, the NRO still
   1.0.0's (5dcdf69d). The live page: version 1.0.1, check_release 5 of 5. Next: the user's v1.0.1 release on GitHub.
+- 2026-12-23: v1.0.1 released on GitHub by the user (tag at c354936a, latest); its spongebob-nx.nro downloaded and checked:
+  71,805,998 bytes, sha256 5dcdf69d..., the NRO the installer ships.
