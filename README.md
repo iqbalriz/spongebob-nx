@@ -3,7 +3,7 @@
 <h1 align=center>spongebob-nx</h1>
 
 <p align=center>SpongeBob SquarePants: Plankton's Robotic Revenge (Xbox 360) on the Nintendo Switch, as homebrew.<br>
-Version 1.0.0 by Iqbalriz.</p>
+Version 1.0.1 by Iqbalriz.</p>
 
 ## Install
 
@@ -12,6 +12,10 @@ Use the web installer with your own copy of the game (the disc, as an `.iso` or 
 
 It makes the whole `switch/spongebob-nx/` folder for your SD card, in your browser: nothing is uploaded. The NRO alone
 is on the [releases page](https://github.com/iqbalriz/spongebob-nx/releases), for updating an installed copy.
+
+Updating from 1.0.0: 1.0.1 has the same NRO, with more of the shaders compiled on the page instead of while you play.
+Build the zip on the page again (untick the movie re-encoding: you will not copy those) and copy only
+`deko3d_shaders.bin` over the one in your `switch/spongebob-nx/`.
 
 ## Features
 
